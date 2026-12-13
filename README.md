@@ -4,6 +4,20 @@ Projeto de inteligência artificial desenvolvido em Python com **RAG (Retrieval-
 
 A Dev IA utiliza um livro de linguagem C como base de conhecimento adicional. O objetivo do projeto é compreender na prática os mecanismos de recuperação de informação, embeddings, similaridade cosseno e construção de contexto para modelos de linguagem.
 
+## Base de conhecimento
+
+Durante o desenvolvimento e os testes da Dev IA, foram utilizados trechos do seguinte livro:
+
+- **Título:** Introdução à programação em C: Os primeiros passos de um desenvolvedor.
+- **Autor:** Mauricio Aniche.
+- **Editora:** Casa do Código.
+- **Publicação:** 2015.
+- **Link oficial:** [Casa do Código — Introdução à programação em C](https://www.casadocodigo.com.br/products/livro-introducao-c).
+
+Por respeito aos direitos autorais, o PDF original e a base de conhecimento gerada a partir dele não são distribuídos neste repositório.
+
+Para testar o projeto, utilize um PDF próprio ou autorizado, com texto extraível. Coloque-o na pasta do projeto com o nome `Linguagem C.pdf` ou ajuste o caminho em `chunks.py`. Em seguida, execute `python chunks.py` para gerar os chunks e embeddings em `conhecimento.json`.
+
 ## Funcionalidades
 
 - Extração de texto de documentos PDF com PyMuPDF.
@@ -38,9 +52,9 @@ Dev IA/
 ├── similiaridade.py    # Busca semântica e similaridade cosseno
 ├── modelo.py           # Conversa com o modelo de linguagem
 ├── historico.py        # Gerenciamento do histórico
-├── conhecimento.json   # Base de conhecimento gerada
-├── historico.json      # Histórico das conversas
-├── Linguagem C.pdf     # Documento usado como base de conhecimento
+├── conhecimento.json   # Base gerada localmente (não distribuída)
+├── historico.json      # Histórico local (não distribuído)
+├── Linguagem C.pdf     # PDF fornecido pelo usuário (não distribuído)
 └── README.md
 ```
 
@@ -107,7 +121,7 @@ Esse script executa automaticamente as seguintes etapas:
 4. Gera os vetores com o Qwen3 Embedding.
 5. Salva os textos e seus respectivos embeddings em `conhecimento.json`.
 
-> O arquivo `conhecimento.json` começa vazio na versão distribuída. Se você iniciar `modelo.py` antes de preparar a base, o chatbot poderá responder, mas não terá conhecimento adicional do PDF para recuperar.
+> O arquivo `conhecimento.json` é gerado localmente e não é distribuído neste repositório. Execute `chunks.py` antes de iniciar `modelo.py`, para que a Dev IA tenha conhecimento adicional do PDF para recuperar.
 
 Não é necessário executar `embeddings.py` separadamente. Também não é necessário gerar os embeddings a cada conversa: basta repetir `python chunks.py` quando alterar o documento ou a estratégia de indexação. A execução sobrescreve a base anterior. Reinicie o chatbot após gerar uma nova base, pois ela é carregada na inicialização.
 
@@ -195,6 +209,7 @@ O histórico e os embeddings são armazenados localmente. Evite publicar convers
 .venv/
 __pycache__/
 *.pyc
+*.pdf
 historico.json
 conhecimento.json
 .env
@@ -205,5 +220,8 @@ Caso não tenha autorização para redistribuir o PDF, não o inclua no reposit�
 ## Autor
 
 Desenvolvido por **Pedro Gustavo**, técnico em eletrônica e estudante de Engenharia de Software.
+
+- [GitHub — pedrogustavoo](https://github.com/pedrogustavoo)
+- [LinkedIn — Pedro Gustavo](https://www.linkedin.com/in/pedro-gustavo-0465142b1/)
 
 Mais do que utilizar ferramentas de inteligência artificial, o objetivo deste projeto é entender a matemática, a lógica e a arquitetura que existem por trás delas.
