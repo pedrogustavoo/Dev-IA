@@ -1,5 +1,6 @@
 import ollama
 import json
+import similiaridade
 
 def criar_embeddings(chunks_final):
     modelo = ollama.embed(
@@ -13,8 +14,11 @@ def criar_embeddings(chunks_final):
             "texto": texto,
             "embeddings": vetor
         })
-    with open("conhecimento.json", "w", encoding="utf-8") as file:
-        json.dump(banco,file,indent=4, ensure_ascii=False)
+    with open("conhecimentos.json", "w", encoding="utf-8") as file:
+        json.dump(banco,file,indent=4, ensure_ascii=False) 
+
+    return True
+       
 
 
 

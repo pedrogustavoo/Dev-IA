@@ -1,14 +1,7 @@
-# Ambiente virtual
 .venv/
 __pycache__/
 *.pyc
-
-# Documentos protegidos
 *.pdf
-
-# Dados gerados localmente
-conhecimento.json
+conhecimentos.json
 historico.json
-
-# Variáveis de ambiente
 .env

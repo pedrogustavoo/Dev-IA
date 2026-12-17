@@ -1,25 +1,14 @@
 from ollama import chat
 import historico
-import similiaridade
+import chunks
 
 personalidade = """
 - Você é a Dev IA.
 - Só responda em português e inglês.
-- Você é especialista em Linguagem C.
-- Não fale de outros assuntos, somente: programação
 """
-
-while True:
-
-    pergunta = input("Você: ")
-    if pergunta.lower() == "sair":
-        break
-    if not pergunta:
-        continue
-    contexto = similiaridade.buscar_semelhanca(pergunta)
+def responder(pergunta):
+    contexto = chunks.checar(pergunta)
     prompt = f"""
-    Responda à pergunta utilizando o contexto.
-    
 
     Contexto:
     {contexto}
@@ -27,6 +16,7 @@ while True:
     Pergunta:
     {pergunta}
     """
+    
     resposta = chat (
         model = "llama3.2",
         messages=[
@@ -41,6 +31,18 @@ while True:
             }
         ]
     )
+    
+    texto = resposta.message.content
     historico.guardar_historico("user", pergunta)
-    historico.guardar_historico("assistant", resposta.message.content)
-    print(f"Dev IA: {resposta.message.content}")
+    historico.guardar_historico("assistant", texto)
+    return texto
+    
+
+if __name__ == "__main__":
+    while True:
+        pergunta = input("Você: ")
+        if pergunta.lower() == "sair":
+            break
+        if not pergunta:
+            continue
+        print(responder(pergunta))
