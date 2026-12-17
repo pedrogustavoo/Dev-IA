@@ -1,74 +1,17 @@
-# Dev IA — RAG com Python
+# Dev IA — RAG com Python e Ollama
 
-Projeto de inteligência artificial desenvolvido em Python com **RAG (Retrieval-Augmented Generation)**, modelos locais via Ollama e busca semântica em documentos PDF.
+A Dev IA responde a perguntas pelo terminal ou pelo Telegram. Para cada pergunta, ela procura um trecho relevante em um PDF e envia esse contexto ao Llama 3.2 junto com o histórico da conversa.
 
-A Dev IA utiliza um livro de linguagem C como base de conhecimento adicional. O objetivo do projeto é compreender na prática os mecanismos de recuperação de informação, embeddings, similaridade cosseno e construção de contexto para modelos de linguagem.
+Desenvolvi o projeto para entender como um sistema de **geração aumentada por recuperação (RAG)** seleciona informações. Implementei o cálculo da similaridade cosseno em Python para acompanhar a comparação entre o vetor da pergunta e os vetores do documento.
 
-## Base de conhecimento
+> [!IMPORTANT]
+> A versão atual tem dois problemas de indentação em `chunks.py`. Ela refaz a indexação a cada pergunta e só inclui o texto da última página do PDF. Para experimentar o fluxo completo, veja [Como corrigir e testar a indexação](#como-corrigir-e-testar-a-indexação).
 
-Durante o desenvolvimento e os testes da Dev IA, foram utilizados trechos do seguinte livro:
+## Como executar no terminal
 
-- **Título:** Introdução à programação em C: Os primeiros passos de um desenvolvedor.
-- **Autor:** Mauricio Aniche.
-- **Editora:** Casa do Código.
-- **Publicação:** 2015.
-- **Link oficial:** [Casa do Código — Introdução à programação em C](https://www.casadocodigo.com.br/products/livro-introducao-c).
+Use Python com `pip` e instale o [Ollama](https://ollama.com/download). Abra o terminal na pasta dos arquivos Python. O código procura o PDF e os arquivos JSON no diretório de execução.
 
-Por respeito aos direitos autorais, o PDF original e a base de conhecimento gerada a partir dele não são distribuídos neste repositório.
-
-Para testar o projeto, utilize um PDF próprio ou autorizado, com texto extraível. Coloque-o na pasta do projeto com o nome `Linguagem C.pdf` ou ajuste o caminho em `chunks.py`. Em seguida, execute `python chunks.py` para gerar os chunks e embeddings em `conhecimento.json`.
-
-## Funcionalidades
-
-- Extração de texto de documentos PDF com PyMuPDF.
-- Divisão de texto em chunks de 1.000 caracteres, com sobreposição de 200 caracteres.
-- Geração de embeddings com Qwen3 Embedding via Ollama.
-- Armazenamento local de textos e vetores em JSON.
-- Cálculo da similaridade cosseno implementado manualmente em Python.
-- Seleção do chunk com maior similaridade e filtro mínimo de 0,5.
-- Geração de respostas com Llama 3.2.
-- Histórico persistente, limitado às últimas 20 mensagens.
-- Exibição do score e do contexto recuperado diretamente no terminal.
-
-## Tecnologias utilizadas
-
-| Tecnologia | Finalidade |
-| --- | --- |
-| Python | Lógica e integração do sistema |
-| Ollama | Execução local dos modelos |
-| Qwen3 Embedding 0.6B | Vetorização dos textos e das perguntas |
-| Llama 3.2 | Geração das respostas |
-| PyMuPDF | Extração de texto do PDF |
-| LangChain Text Splitters | Divisão inicial do texto em chunks |
-| JSON | Persistência do conhecimento e do histórico |
-| math | Cálculo manual da similaridade cosseno |
-
-## Estrutura do projeto
-
-```text
-Dev IA/
-├── chunks.py           # Extração do PDF e divisão em chunks
-├── embeddings.py       # Geração e armazenamento dos embeddings
-├── similiaridade.py    # Busca semântica e similaridade cosseno
-├── modelo.py           # Conversa com o modelo de linguagem
-├── historico.py        # Gerenciamento do histórico
-├── conhecimento.json   # Base gerada localmente (não distribuída)
-├── historico.json      # Histórico local (não distribuído)
-├── Linguagem C.pdf     # PDF fornecido pelo usuário (não distribuído)
-└── README.md
-```
-
-## Como executar
-
-### 1. Pré-requisitos
-
-- Python 3.12 ou superior (a sintaxe de f-string utilizada no código requer essa versão ou mais recente).
-- [Ollama](https://ollama.com/download) instalado.
-- Espaço em disco e memória suficientes para executar os modelos localmente.
-
-Baixe ou clone este repositório e abra o terminal na pasta que contém os arquivos Python.
-
-### 2. Crie um ambiente virtual (opcional, mas recomendado)
+### 1. Crie um ambiente virtual (opcional, mas recomendado)
 
 ```bash
 python -m venv .venv
@@ -86,7 +29,7 @@ Linux/macOS:
 source .venv/bin/activate
 ```
 
-### 3. Instale as dependências
+### 2. Instale as dependências
 
 ```bash
 python -m pip install ollama pymupdf langchain-text-splitters
@@ -94,7 +37,7 @@ python -m pip install ollama pymupdf langchain-text-splitters
 
 Os módulos `json` e `math` já fazem parte da biblioteca padrão do Python.
 
-### 4. Baixe os modelos do Ollama
+### 3. Baixe os modelos do Ollama
 
 ```bash
 ollama pull qwen3-embedding:0.6b
@@ -103,119 +46,165 @@ ollama pull llama3.2
 
 Mantenha o Ollama em execução. Se necessário, inicie o serviço em outro terminal com `ollama serve`. Após instalar as dependências e baixar os modelos, a aplicação pode funcionar localmente sem uma chave de API externa.
 
-### 5. Prepare a base de conhecimento — etapa importante!
+### 4. Adicione o PDF e inicie a conversa
 
-Coloque um PDF com texto extraível na pasta do projeto. Na versão atual, o código espera um arquivo chamado `Linguagem C.pdf`. Para utilizar outro documento, altere o nome do arquivo em `chunks.py` ou utilize o nome esperado.
-
-**Antes de iniciar o chatbot pela primeira vez, execute:**
-
-```bash
-python chunks.py
-```
-
-Esse script executa automaticamente as seguintes etapas:
-
-1. Abre o PDF e extrai o texto de todas as páginas.
-2. Divide o texto em chunks de 1.000 caracteres, com sobreposição de 200.
-3. Chama a função `criar_embeddings()` do arquivo `embeddings.py`.
-4. Gera os vetores com o Qwen3 Embedding.
-5. Salva os textos e seus respectivos embeddings em `conhecimento.json`.
-
-> O arquivo `conhecimento.json` é gerado localmente e não é distribuído neste repositório. Execute `chunks.py` antes de iniciar `modelo.py`, para que a Dev IA tenha conhecimento adicional do PDF para recuperar.
-
-Não é necessário executar `embeddings.py` separadamente. Também não é necessário gerar os embeddings a cada conversa: basta repetir `python chunks.py` quando alterar o documento ou a estratégia de indexação. A execução sobrescreve a base anterior. Reinicie o chatbot após gerar uma nova base, pois ela é carregada na inicialização.
-
-### 6. Inicie a Dev IA
+Coloque um PDF próprio ou autorizado, com texto selecionável, na pasta do projeto. Salve-o como `Linguagem C.pdf` ou ajuste o caminho em `criar_chunks()`.
 
 ```bash
 python modelo.py
 ```
 
-Digite sua pergunta no terminal. Para encerrar, digite `sair`.
+Experimente perguntar `O que é printf em C?` e digite `sair` para encerrar.
 
-Exemplo de pergunta:
+A primeira pergunta inicia a indexação automaticamente quando a base está ausente, vazia ou contém JSON inválido. O comando `python chunks.py` sozinho apenas carrega as definições do módulo. A chamada que inicia o fluxo é `chunks.checar(pergunta)`, em `modelo.py`.
 
-```text
-Você: O que é printf em C?
+## Como corrigir e testar a indexação
+
+Em `checar()`, mantenha a criação da base e a verificação do retorno dentro de `if not dados`. A busca fica fora desse bloco para atender também à primeira pergunta.
+
+```python
+def checar(pergunta):
+    try:
+        with open("conhecimentos.json", "r", encoding="utf-8") as file:
+            dados = json.load(file)
+    except (FileNotFoundError, json.JSONDecodeError):
+        dados = []
+
+    if not dados:
+        print("Criando base de conhecimento...")
+        if not criar_chunks():
+            return None
+
+    return similiaridade.buscar_semelhanca(pergunta)
 ```
 
-Quando o melhor chunk atingir o limiar de relevância, o terminal exibirá o score, o contexto recuperado e a resposta da Dev IA.
+Em `criar_chunks()`, substitua o trecho que vai da abertura do PDF até `pdf.close()` pelo bloco abaixo, dentro da função. Assim, cada página contribui para o texto acumulado. Mantenha a divisão em chunks e o retorno de `embeddings.criar_embeddings(chunks_final)` depois do bloco.
 
-## Como funciona o RAG?
+```python
+    text = ""
+    with pymupdf.open("Linguagem C.pdf") as pdf:
+        for pagina in pdf:
+            conteudo = pagina.get_text()
+            if conteudo:
+                text += conteudo + "\n\n"
+```
 
-### Preparação da base de conhecimento
+**Teste com duas perguntas após os ajustes**
+
+1. Renomeie o arquivo `conhecimentos.json` anterior para `conhecimentos.bak.json`. Isso preserva a cópia antiga e força a criação de uma base completa.
+2. Execute `python modelo.py` e pergunte sobre um assunto das primeiras páginas. Confira se a mensagem de criação aparece e se o novo JSON inclui texto do começo do PDF.
+3. Faça outra pergunta. A mensagem de criação deve aparecer só na primeira consulta e a data de modificação do JSON deve permanecer igual na segunda.
+
+Depois desses ajustes, repita a renomeação da base sempre que trocar o PDF, o modelo de embeddings ou a estratégia de divisão. O programa ainda não detecta essas mudanças sozinho.
+
+## Como usar pelo Telegram
+
+Com a configuração do terminal pronta, instale as dependências adicionais.
+
+```bash
+python -m pip install python-telegram-bot python-dotenv
+```
+
+Crie um arquivo `.env` ao lado de `bot.py` e substitua os exemplos pelo token do bot e pelo seu ID numérico de usuário.
+
+```dotenv
+TELEGRAM_TOKEN=seu_token_aqui
+TELEGRAM_USER=123456789
+```
+
+Para autorizar mais de um usuário, separe os IDs por vírgulas. A lista vazia impede o envio de perguntas ao modelo. O comando `/start` exibe a saudação mesmo para quem está fora da lista.
+
+```bash
+python bot.py
+```
+
+Mantenha o processo e o Ollama ativos. Abra a conversa com o bot e envie uma pergunta. O Telegram requer internet e as mensagens passam pelo serviço, mesmo com os modelos rodando localmente.
+
+> [!WARNING]
+> O bot compartilha um único histórico entre os usuários autorizados. As mensagens de uma pessoa podem entrar no contexto das respostas de outra. Para uso individual, configure apenas o seu ID.
+
+## Como a busca funciona
+
+O PyMuPDF extrai o texto. O `RecursiveCharacterTextSplitter` usa parágrafos, linhas, espaços e caracteres como separadores, com limite de 1.000 caracteres por trecho e sobreposição configurada em 200. O Qwen3 Embedding gera um vetor para cada trecho. O arquivo `conhecimentos.json` guarda os pares de texto e vetor.
 
 ```mermaid
 flowchart TD
-    A[Documento PDF] --> B[Extração de texto]
-    B --> C[Divisão em chunks]
-    C --> D[Qwen3 Embedding]
-    D --> E[conhecimento.json]
-```
-
-### Recuperação e geração da resposta
-
-```mermaid
-flowchart TD
-    A[Pergunta do usuário] --> B[Embedding da pergunta]
+    A[Pergunta] --> B[Embedding da pergunta]
     B --> C[Similaridade cosseno]
-    K[conhecimento.json] --> C
-    C --> D[Seleção do melhor chunk]
-    D --> E{Score >= 0.5?}
-    E -->|Sim| F[Contexto do PDF]
-    E -->|Não| G[Sem contexto recuperado]
-    F --> H[Construção do prompt]
-    G --> H
-    I[Histórico de mensagens] --> H
-    H --> J[Llama 3.2]
-    J --> L[Resposta da Dev IA]
-    L --> M[Atualização do histórico]
+    K[conhecimentos.json] --> C
+    C --> D{Maior score pelo menos 0,5?}
+    D -->|Sim| E[Texto do melhor trecho]
+    D -->|Não| F[Busca retorna None]
+    E --> G[Construção do prompt]
+    F --> G
+    H[Histórico] --> G
+    G --> I[Llama 3.2]
+    I --> J[Resposta e atualização do histórico]
 ```
 
-A aplicação compara o vetor da pergunta com os vetores da base utilizando a similaridade cosseno:
+A função `buscar_semelhanca()` lê o JSON a cada chamada. Assim, a busca já consegue consultar a base gravada durante a primeira pergunta. A função `calcular_e_comparar()` calcula a similaridade entre o vetor da pergunta e cada vetor válido da base.
 
 $$
 \operatorname{sim}(A,B)=\frac{A\cdot B}{\|A\|\|B\|}
 $$
 
-O cálculo é implementado diretamente em Python, sem uma biblioteca especializada de similaridade. O sistema seleciona o maior score com `max()` e retorna o texto correspondente somente quando o valor é igual ou superior a 0,5.
+O sistema usa `max()` para selecionar um único trecho. O limiar de **0,5** é experimental e não mede a probabilidade de acerto da resposta.
 
-Esse limite é experimental: o score de similaridade não representa uma porcentagem de precisão nem garante que o trecho responda corretamente à pergunta.
+### Por que o contexto pode não aparecer no terminal?
 
-## Memória e limitações atuais
+O `print(contexto)` só executa quando existe um resultado válido que atinge o limiar. Se nenhum trecho passar, a busca retorna `None` e o modelo ainda pode responder. O prompt atual inclui o valor literal `None` nesse caso.
 
-O histórico armazena mensagens do usuário e do assistente em `historico.json`, mantendo as últimas 20 mensagens. A personalidade da Dev IA está configurada para responder sobre programação, com foco em linguagem C.
+Para ver o melhor score inclusive quando ele fica abaixo do limite, adicione esta linha em `similiaridade.py`, logo depois de calcular `melhor_chunk` e antes do teste de 0,5.
 
-- A busca atual recupera apenas um chunk por pergunta.
-- O chunking atual é baseado em caracteres e separadores, não em similaridade semântica.
-- Quando não há um trecho acima do limiar, a função de busca retorna `None`. O prompt atual ainda inclui o campo de contexto nesse caso.
-- A qualidade das respostas depende do documento, dos embeddings recuperados e do modelo de linguagem.
-- A interface atual funciona exclusivamente pelo terminal.
+```python
+print("Melhor score:", melhor_chunk["score"])
+```
 
-## Próximas melhorias
+Se não houver resultados válidos, a função retorna antes desse ponto. Confira se o JSON contém trechos com vetores e se a norma do vetor da pergunta é diferente de zero.
 
-- [ ] Implementar chunking semântico com embeddings e similaridade cosseno.
-- [ ] Comparar a qualidade do chunking semântico com a divisão atual.
-- [ ] Recuperar múltiplos chunks relevantes quando necessário.
-- [ ] Aprimorar e calibrar o filtro de relevância com perguntas de teste.
-- [ ] Melhorar a construção do prompt quando não houver contexto relevante.
-- [ ] Otimizar o processamento e ampliar a base de conhecimento.
+## Estrutura do projeto
+
+| Arquivo | Responsabilidade |
+| --- | --- |
+| `modelo.py` | Recebe a pergunta, monta o prompt e chama o Llama 3.2 |
+| `bot.py` | Recebe mensagens do Telegram e encaminha perguntas autorizadas |
+| `chunks.py` | Verifica a base, extrai o PDF e divide o texto |
+| `embeddings.py` | Gera os vetores com Qwen3 e grava a base |
+| `similiaridade.py` | Compara os vetores e recupera o trecho mais próximo |
+| `historico.py` | Mantém as últimas 20 mensagens do usuário e do assistente, somadas |
+| `conhecimentos.json` | Armazena os trechos e seus vetores |
+| `historico.json` | Guarda as mensagens entre execuções |
+
+## Documento de referência
+
+Durante o desenvolvimento e os testes da Dev IA, foram utilizados trechos do seguinte livro:
+
+- **Título:** Introdução à programação em C: Os primeiros passos de um desenvolvedor.
+- **Autor:** Mauricio Aniche.
+- **Editora:** Casa do Código.
+- **Publicação:** 2015.
+- **Link oficial:** [Casa do Código — Introdução à programação em C](https://www.casadocodigo.com.br/products/livro-introducao-c).
 
 ## Privacidade e publicação
 
-O histórico e os embeddings são armazenados localmente. Evite publicar conversas pessoais ou documentos sem autorização. Para um repositório público, recomenda-se adicionar um `.gitignore` com:
+O JSON de conhecimento inclui o texto dos trechos, além dos embeddings. Antes de publicar, confira os arquivos rastreados pelo Git e exclua do repositório o token, as conversas e os documentos sem autorização de distribuição. O `.gitignore` sugerido cobre também as cópias da base.
 
 ```gitignore
 .venv/
 __pycache__/
 *.pyc
+.env
 *.pdf
 historico.json
-conhecimento.json
-.env
+conhecimentos*.json
 ```
 
-Caso não tenha autorização para redistribuir o PDF, não o inclua no repositório. Utilize um documento próprio ou com licença que permita seu uso e distribuição; a base de conhecimento pode ser regenerada com `chunks.py`.
+## Próximos passos
+
+- [ ] Comparar o chunking semântico com a divisão por caracteres usando as mesmas perguntas.
+- [ ] Avaliar a recuperação de vários trechos e calibrar o limiar de similaridade.
+- [ ] Ajustar o prompt para sinalizar quando a busca não encontrar contexto.
+- [ ] Detectar mudanças no PDF para atualizar a base automaticamente.
 
 ## Autor
 
@@ -223,5 +212,3 @@ Desenvolvido por **Pedro Gustavo**, técnico em eletrônica e estudante de Engen
 
 - [GitHub — pedrogustavoo](https://github.com/pedrogustavoo)
 - [LinkedIn — Pedro Gustavo](https://www.linkedin.com/in/pedro-gustavo-0465142b1/)
-
-Mais do que utilizar ferramentas de inteligência artificial, o objetivo deste projeto é entender a matemática, a lógica e a arquitetura que existem por trás delas.
